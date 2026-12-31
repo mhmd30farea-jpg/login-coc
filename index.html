@@ -72,8 +72,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <label class="check"><input id="terms" type="checkbox"> أوافق على الشروط والأحكام</label><small></small>
 <button class="go">تسجيل</button>
 <small id="fail" role="alert"></small>
-<a id="alt" hidden style="color:#fff;display:block;text-align:center">إرسال عبر تطبيق البريد (ثم اضغط «إرسال»)</a>
-<small style="color:var(--mute)">تُرسل بياناتك إلى mhmd30farea@gmail.com عبر خدمة FormSubmit.</small>
+<small style="color:var(--mute)">تُرسل بياناتك إلى mshadid@cochlear.com عبر خدمة FormSubmit.</small>
 </form>
 <div id="done" hidden role="status">
 <h1>تم التسجيل</h1>
@@ -95,13 +94,11 @@ for(const id in rules){const e=$(id);e.addEventListener('input',()=>{if(e.getAtt
 $('f').addEventListener('submit',()=>{if($('f').hidden)return;const m=document.querySelector('main');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')});
 async function send(){
 const btn=document.querySelector('.go'),v=id=>$(id).value.trim();btn.disabled=true;btn.textContent='جارٍ الإرسال…';$('fail').textContent='';
-$('alt').hidden=true;
 try{if(location.protocol==='file:')throw new Error('file');
-const r=await fetch('https://formsubmit.co/ajax/mhmd30farea@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'تسجيل جديد',_template:'table','الاسم الكامل':v('name'),'البريد الإلكتروني':v('email'),'رقم الجوال':v('phone'),'مكان العمل':v('work'),'الموافقة على الشروط':'نعم'})});
+const r=await fetch('https://formsubmit.co/ajax/mshadid@cochlear.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'تسجيل جديد',_template:'table','الاسم الكامل':v('name'),'البريد الإلكتروني':v('email'),'رقم الجوال':v('phone'),'مكان العمل':v('work'),'الموافقة على الشروط':'نعم'})});
 const j=await r.json();if(!r.ok||String(j.success)!=='true')throw new Error(j.message||'');
 $('msg').textContent='شكرًا '+v('name')+'. تم إرسال بياناتك.';$('f').hidden=true;$('done').hidden=false}
-catch(e){const m=e.message;$('fail').textContent=m==='file'||/web server/i.test(m)?'الإرسال التلقائي لا يعمل من ملف على الجهاز. يجب رفع الصفحة على استضافة.':/activat/i.test(m)?'النموذج غير مفعّل بعد. افتح بريد mhmd30farea@gmail.com واضغط رابط التفعيل ثم أعد المحاولة.':'تعذّر الإرسال'+(m?': '+m:'. تحقق من الاتصال وحاول مرة أخرى.');
-$('alt').href='mailto:mhmd30farea@gmail.com?subject='+encodeURIComponent('تسجيل جديد')+'&body='+encodeURIComponent(['الاسم الكامل: '+v('name'),'البريد الإلكتروني: '+v('email'),'رقم الجوال: '+v('phone'),'مكان العمل: '+v('work'),'الموافقة على الشروط: نعم'].join('\n'));$('alt').hidden=false}
+catch(e){const m=e.message;$('fail').textContent=m==='file'||/web server/i.test(m)?'الإرسال التلقائي لا يعمل من ملف على الجهاز. يجب رفع الصفحة على استضافة.':/activat/i.test(m)?'النموذج غير مفعّل بعد. افتح بريد mshadid@cochlear.com واضغط رابط التفعيل ثم أعد المحاولة.':'تعذّر الإرسال'+(m?': '+m:'. تحقق من الاتصال وحاول مرة أخرى.');}
 finally{btn.disabled=false;btn.textContent='تسجيل'}}
 $('f').onsubmit=ev=>{ev.preventDefault();const bad=Object.keys(rules).filter(id=>!check(id));if(bad.length){$(bad[0]).focus();return}
 send()};
