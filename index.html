@@ -72,13 +72,14 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <label class="check"><input id="terms" type="checkbox"> أوافق على الشروط والأحكام</label><small></small>
 <button class="go">تسجيل</button>
 <small id="fail" role="alert"></small>
-<small style="color:var(--mute)">تُرسل بياناتك إلى mshadid@cochlear.com عبر خدمة FormSubmit.</small>
+<small style="color:var(--mute)">تُرسل بياناتك إلى الجهة المنظمة عبر خدمة Forminit.</small>
 </form>
 <div id="done" hidden role="status">
 <h1>تم التسجيل</h1>
 <p id="msg"></p>
 </div>
 </main>
+<script src="https://forminit.com/sdk/v1/forminit.js"></script>
 <script>
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let last=0;addEventListener('pointermove',ev=>{const t=performance.now();if(t-last<35)return;last=t;const d=document.createElement('span');d.className='dot';d.setAttribute('aria-hidden','true');d.style.left=ev.clientX+'px';d.style.top=ev.clientY+'px';document.body.append(d);d.animate([{transform:'scale(1)',opacity:.9},{transform:'translateY(18px) scale(0)',opacity:0}],{duration:700,easing:'ease-out'}).onfinish=()=>d.remove()})}
 const $=id=>document.getElementById(id);
@@ -94,11 +95,17 @@ for(const id in rules){const e=$(id);e.addEventListener('input',()=>{if(e.getAtt
 $('f').addEventListener('submit',()=>{if($('f').hidden)return;const m=document.querySelector('main');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')});
 async function send(){
 const btn=document.querySelector('.go'),v=id=>$(id).value.trim();btn.disabled=true;btn.textContent='جارٍ الإرسال…';$('fail').textContent='';
-try{if(location.protocol==='file:')throw new Error('file');
-const r=await fetch('https://formsubmit.co/ajax/mshadid@cochlear.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'تسجيل جديد',_template:'table','الاسم الكامل':v('name'),'البريد الإلكتروني':v('email'),'رقم الجوال':v('phone'),'مكان العمل':v('work'),'الموافقة على الشروط':'نعم'})});
-const j=await r.json();if(!r.ok||String(j.success)!=='true')throw new Error(j.message||'');
+try{if(!window.Forminit)throw new Error('لم يتم تحميل خدمة الإرسال. تحقق من الاتصال.');
+const fd=new FormData();
+fd.set('fi-sender-fullName',v('name'));
+fd.set('fi-sender-email',v('email'));
+fd.set('fi-sender-phone',v('phone').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s-]/g,'').replace(/^(05|\+9665|009665)/,'+9665'));
+fd.set('fi-sender-company',v('work'));
+fd.set('fi-checkbox-terms','accepted');
+const {error}=await new Forminit().submit('tvi5z6s1f24',fd);
+if(error)throw new Error(error.message);
 $('msg').textContent='شكرًا '+v('name')+'. تم إرسال بياناتك.';$('f').hidden=true;$('done').hidden=false}
-catch(e){const m=e.message;$('fail').textContent=m==='file'||/web server/i.test(m)?'الإرسال التلقائي لا يعمل من ملف على الجهاز. يجب رفع الصفحة على استضافة.':/activat/i.test(m)?'النموذج غير مفعّل بعد. افتح بريد mshadid@cochlear.com واضغط رابط التفعيل ثم أعد المحاولة.':'تعذّر الإرسال'+(m?': '+m:'. تحقق من الاتصال وحاول مرة أخرى.');}
+catch(e){$('fail').textContent='تعذّر الإرسال: '+e.message}
 finally{btn.disabled=false;btn.textContent='تسجيل'}}
 $('f').onsubmit=ev=>{ev.preventDefault();const bad=Object.keys(rules).filter(id=>!check(id));if(bad.length){$(bad[0]).focus();return}
 send()};
